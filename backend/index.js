@@ -1,4 +1,6 @@
 //importing express, environmental variables, bodyparser, router, database connection function and declaring them in a varibale to be using it in our index.js file
+require("dotenv").config();
+console.log("ENV CHECK:", process.env.DB_USER);
 const express = require('express');
 const dotenv = require('dotenv');
 const ConnectDB = require('./db/ConnectDB');

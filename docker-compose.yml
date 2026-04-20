@@ -1,0 +1,26 @@
+version: "3.9"
+
+services:
+  backend:
+    build: ./backend
+    container_name: backend_app
+    restart: always
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: database-1.cp0cmq0u0hdq.us-west-2.rds.amazonaws.com
+      DB_USER: postgres
+      DB_PASSWORD: Anirudh123
+      DB_DATABASE: crud_db
+      DB_TABLENAME: users
+
+  frontend:
+    build: ./frontend
+    container_name: frontend_app
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "5000:5000"
+    environment:
+      VITE_API_URL: http://localhost:3000

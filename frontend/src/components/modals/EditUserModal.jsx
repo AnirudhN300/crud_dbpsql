@@ -27,6 +27,7 @@ function EditUserModal() {
 
   //creation of an async await function which first checks if all the inputs are filled, sends a post request to the server using axios then shows a toast message if is successful or not
   const handleEditUser = async () => {
+  console.log("EDIT CLICKED", { id, name, email });  
     //input check
     if (!id || !name || !email || id === "" || name === "" || email === "") {
       toast.error("All Fields Are Required");
@@ -34,11 +35,11 @@ function EditUserModal() {
     }
     try {
       //put req to server
-      const res = await axios.put(import.meta.env.VITE_API_URL, {
-        id,
-        name,
-        email
-      });
+      const res = axios.put(import.meta.env.VITE_API_URL, {
+  id,
+  name,
+  email
+});
 
       //incase of success
       if (res.status === 200) {

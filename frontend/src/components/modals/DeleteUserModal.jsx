@@ -15,6 +15,7 @@ function DeleteUserModal() {
 
   //creation of an async await function which first checks if the input is filled, sends a delete request to the server using axios then shows a toast message if is successful or not
   const handleDeleteUser = async () => {
+    console.log("DELETE CLICKED", id); 
     //input check
     if (!id || id === "") {
       toast.error("All Fields are Required.");
@@ -22,11 +23,9 @@ function DeleteUserModal() {
     }
     try {
       //delete req to the server with data payload
-      const res = await axios.request({
-        method: "delete",
-        url: import.meta.env.VITE_API_URL,
-        data: { id }
-      });
+      const res = axios.delete(import.meta.env.VITE_API_URL, {
+  data: { id }
+});
 
       //incase of success
       if (res.status === 200) {

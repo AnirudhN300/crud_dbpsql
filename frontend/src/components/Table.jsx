@@ -23,7 +23,8 @@ function Table() {
 
     const fetchUsers = async () => {
       try {
-        const response = await axios.get(import.meta.env.VITE_API_URL);
+        console.log("GET URL:", import.meta.env.VITE_API_URL);
+        const response = await axios.get("http://localhost:3000");
         //setting the empty array as a json object of users got from the server
         setUsers(response.data);
 

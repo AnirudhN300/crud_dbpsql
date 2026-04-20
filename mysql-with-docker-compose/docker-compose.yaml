@@ -1,39 +1,50 @@
-version: '3.8'
+version: "3.9"
 
 services:
-  mysql:
-    image: mysql:8.0      # Use the official MySQL 8.0 image
-    container_name: mysql_container
+  db:
+    image: postgres:15
+    container_name: postgres_db
     restart: always
     environment:
-      MYSQL_ROOT_PASSWORD: rootpassword               # Root user's password (change for production)
-      MYSQL_DATABASE: crud_operations                     # Database name
-      MYSQL_USER: myuser                           # Regular user
-      MYSQL_PASSWORD: mypassword                    # Password for `MYSQL_USER`
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: crud_db
     ports:
-      - "3306:3306"                                   # Expose MySQL on port 3306
+      - "5432:5432"
     volumes:
-      - db_data:/var/lib/mysql                        # Persist data in a Docker volume
-    networks:
-      - todo_network
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+      timeout: 5s
 
-  phpmyadmin:
-    image: phpmyadmin/phpmyadmin:latest                 # Use the latest phpMyAdmin image
-    container_name: phpmyadmin_container                # Name the phpMyAdmin container
-    restart: always                                     # Restart the container automatically if it crashes
-    environment:
-      PMA_HOST: mysql                                   # Hostname of the MySQL server (matches the `mysql` service)
-      PMA_USER: root                                    # MySQL root user for phpMyAdmin
-      PMA_PASSWORD: rootpassword                       # Password for the MySQL root user
-    ports:
-      - "8085:80"                                       # Expose phpMyAdmin on port 8080
+  backend:
+    build: ./backend
+    container_name: backend_app
+    restart: always
     depends_on:
-      - mysql                                           # Ensure that the MySQL container starts before phpMyAdmin
-    networks:
-      - todo_network
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_USER: postgres
+      DB_PASSWORD: postgres
+      DB_DATABASE: crud_db
+      DB_TABLENAME: users
+    ports:
+      - "3000:3000"
 
-volumes:                                              # Define volume for data persistence
-  db_data:
+  frontend:
+    build: ./frontend
+    container_name: frontend_app
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      VITE_API_URL: http://backend:3000
+    ports:
+      - "5000:5000"
 
-networks:                                             # Define custom network
-  todo_network:
+volumes:
+  pgdata:
